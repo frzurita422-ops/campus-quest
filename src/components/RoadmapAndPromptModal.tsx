@@ -25,6 +25,7 @@ import {
   DEFAULT_WORLDS,
 } from "@/lib/promptKit";
 import { parseAndValidateCampaign } from "@/lib/validator";
+import InstallAppButton from "@/components/InstallAppButton";
 
 const DAYS_PER_PAGE = 5;
 
@@ -182,6 +183,8 @@ export default function RoadmapAndPromptModal({
                 Enter Active 3D Campus
               </button>
             )}
+
+            <InstallAppButton />
 
             <button
               type="button"

@@ -4,8 +4,17 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Campus Quest — 3D Tech-Campus RPG Studio",
   description:
-    "Interactive 3D tech-campus office RPG & Prompt-Driven JSON Studio for mastering Cybersecurity, Applied Math, and Science through hands-on investigations.",
+    "Interactive 3D tech-campus office RPG & Prompt-Driven JSON Studio for mastering Math+AI, Red Team Cyber, Botany, Physics, Biology, and Linux.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Campus Quest",
+  },
 };
 
 export const viewport: Viewport = {

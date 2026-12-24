@@ -1,9 +1,26 @@
 {
+  "id": "/",
   "name": "Campus Quest — 3D Tech-Campus RPG Studio",
   "short_name": "Campus Quest",
-  "description": "3D Tech-Campus Office RPG & Prompt-Driven JSON Studio for Cybersecurity & Applied Math.",
+  "description": "3D Tech-Campus Office RPG & Prompt-Driven JSON Studio for Math+AI, Red Team Cyber, Botany, Physics, Biology & Linux.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#e5ede8",
-  "theme_color": "#14261f"
+  "orientation": "any",
+  "background_color": "#14261f",
+  "theme_color": "#14261f",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
