@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -15,7 +15,6 @@ import {
   Globe,
   Palette,
   Play,
-  Plus,
   Sparkles,
   Trophy,
   Upload,
@@ -23,12 +22,10 @@ import {
 import type { CampaignJSON, RoadmapUnit, WorldTrack } from "@/types/campaign";
 import {
   buildGeneratorPrompt,
-  createCustomWorld,
   DEFAULT_WORLDS,
 } from "@/lib/promptKit";
 import { parseAndValidateCampaign } from "@/lib/validator";
 
-const CUSTOM_WORLDS_KEY = "campus_quest_custom_worlds_v1";
 const DAYS_PER_PAGE = 5;
 
 interface RoadmapAndPromptModalProps {
@@ -36,7 +33,7 @@ interface RoadmapAndPromptModalProps {
   customCampaigns: Record<string, CampaignJSON>;
   completedDays: Record<string, boolean>;
   onToggleDayComplete: (dayId: string) => void;
-  onSelectBuiltIn: () => void;
+  onSelectBuiltIn: (dayId: string) => void;
   onLoadCustomCampaign: (slotId: string, campaign: CampaignJSON) => void;
   onResumeActive?: () => void;
   onCycleTheme: () => void;
@@ -52,13 +49,9 @@ export default function RoadmapAndPromptModal({
   onResumeActive,
   onCycleTheme,
 }: RoadmapAndPromptModalProps) {
-  const [worlds, setWorlds] = useState<WorldTrack[]>(DEFAULT_WORLDS);
+  const worlds = DEFAULT_WORLDS;
   const [activeWorldId, setActiveWorldId] = useState<string>(DEFAULT_WORLDS[0].id);
   const [page, setPage] = useState<number>(1);
-  const [showNewWorldForm, setShowNewWorldForm] = useState(false);
-  const [newWorldName, setNewWorldName] = useState("");
-  const [newWorldCampus, setNewWorldCampus] = useState("");
-  const [newWorldDomain, setNewWorldDomain] = useState("");
 
   const activeWorld = worlds.find((w) => w.id === activeWorldId) ?? worlds[0];
   const totalPages = Math.ceil(activeWorld.days.length / DAYS_PER_PAGE);
@@ -83,20 +76,6 @@ export default function RoadmapAndPromptModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CUSTOM_WORLDS_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as WorldTrack[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setWorlds([...DEFAULT_WORLDS, ...parsed]);
-        }
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
   const handleSelectUnit = (unit: RoadmapUnit) => {
     setSelectedUnit(unit);
     setTopic(`${unit.domain} — ${unit.subtitle}`);
@@ -111,30 +90,6 @@ export default function RoadmapAndPromptModal({
     setActiveWorldId(world.id);
     setPage(1);
     if (world.days[0]) handleSelectUnit(world.days[0]);
-  };
-
-  const handleCreateWorld = () => {
-    if (!newWorldName.trim()) return;
-    const created = createCustomWorld(
-      newWorldName,
-      newWorldCampus || `${newWorldName} Campus`,
-      newWorldDomain || newWorldName
-    );
-    const updatedCustom = [
-      ...worlds.filter((w) => !DEFAULT_WORLDS.some((d) => d.id === w.id)),
-      created,
-    ];
-    try {
-      window.localStorage.setItem(CUSTOM_WORLDS_KEY, JSON.stringify(updatedCustom));
-    } catch {
-      // ignore
-    }
-    setWorlds([...DEFAULT_WORLDS, ...updatedCustom]);
-    handleSwitchWorld(created);
-    setShowNewWorldForm(false);
-    setNewWorldName("");
-    setNewWorldCampus("");
-    setNewWorldDomain("");
   };
 
   const generatedPrompt = buildGeneratorPrompt({
@@ -263,62 +218,9 @@ export default function RoadmapAndPromptModal({
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => setShowNewWorldForm((s) => !s)}
-              className="inline-flex items-center gap-1 rounded-full border border-dashed border-[var(--accent-green)] px-3 py-1 text-xs font-bold text-[var(--accent-green)] hover:bg-[var(--surface-teal)]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add New World
-            </button>
           </div>
         </div>
       </header>
-
-      {/* Optional New World Creator */}
-      {showNewWorldForm && (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-teal)] px-4 py-3 text-xs">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-2">
-            <div className="flex-1 min-w-[160px]">
-              <label className="font-bold">World Name</label>
-              <input
-                type="text"
-                value={newWorldName}
-                onChange={(e) => setNewWorldName(e.target.value)}
-                placeholder="e.g., World 4: Linux & Cloud Ops"
-                className="mt-1 w-full rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-[#14261f]"
-              />
-            </div>
-            <div className="flex-1 min-w-[160px]">
-              <label className="font-bold">Campus Name</label>
-              <input
-                type="text"
-                value={newWorldCampus}
-                onChange={(e) => setNewWorldCampus(e.target.value)}
-                placeholder="e.g., Nebula Tech Park"
-                className="mt-1 w-full rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-[#14261f]"
-              />
-            </div>
-            <div className="flex-1 min-w-[160px]">
-              <label className="font-bold">Core Domain</label>
-              <input
-                type="text"
-                value={newWorldDomain}
-                onChange={(e) => setNewWorldDomain(e.target.value)}
-                placeholder="e.g., Linux + Networking + Python"
-                className="mt-1 w-full rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-[#14261f]"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={handleCreateWorld}
-              className="rounded-md bg-[var(--accent-green)] px-4 py-2 font-bold text-white hover:opacity-90"
-            >
-              Create 100-Day World
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Main Split Workspace */}
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-4 lg:grid-cols-[400px_1fr]">
@@ -394,7 +296,7 @@ export default function RoadmapAndPromptModal({
               const isDone = Boolean(completedDays[unit.id]);
               const hasCustom = Boolean(customCampaigns[unit.id]);
               const isPlaying =
-                (unit.isBuiltIn && activeCampaignId === "day-1-zeta-vortex") ||
+                activeCampaignId === unit.id ||
                 (hasCustom && activeCampaignId === customCampaigns[unit.id]?.id);
 
               return (
@@ -515,11 +417,11 @@ export default function RoadmapAndPromptModal({
                 {selectedUnit.isBuiltIn && (
                   <button
                     type="button"
-                    onClick={onSelectBuiltIn}
+                    onClick={() => onSelectBuiltIn(selectedUnit.id)}
                     className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-primary)] px-4 py-2 text-xs font-bold text-[var(--surface-paper)] hover:bg-[var(--accent-green)]"
                   >
                     <Play className="h-4 w-4" />
-                    Play Built-In Day 1 in 3D
+                    Play Built-In Day {selectedUnit.order} in 3D
                   </button>
                 )}
 

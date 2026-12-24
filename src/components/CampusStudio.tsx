@@ -25,6 +25,7 @@ import type {
   ThemeId,
 } from "@/types/campaign";
 import { DAY_1_CAMPAIGN } from "@/lib/sampleCampaign";
+import { BUILT_IN_CAMPAIGNS } from "@/lib/builtInCampaigns";
 import {
   computeRank,
   createInitialProgress,
@@ -370,7 +371,9 @@ export default function CampusStudio() {
         customCampaigns={customCampaigns}
         completedDays={completedDays}
         onToggleDayComplete={handleToggleDayComplete}
-        onSelectBuiltIn={() => handleSwitchCampaign(DAY_1_CAMPAIGN.id, DAY_1_CAMPAIGN)}
+        onSelectBuiltIn={(dayId) =>
+          handleSwitchCampaign(dayId, BUILT_IN_CAMPAIGNS[dayId] ?? DAY_1_CAMPAIGN)
+        }
         onLoadCustomCampaign={(slotId, nextCampaign) => {
           saveCustomCampaign(slotId, nextCampaign);
           setCustomCampaigns(loadCustomCampaigns());

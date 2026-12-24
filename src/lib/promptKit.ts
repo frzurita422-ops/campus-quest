@@ -12,7 +12,7 @@ function build100DaysForWorld(
   campusName: string,
   domain: string,
   arcs: ArcSpec[],
-  hasDay1BuiltIn = false,
+  hasDay1ZetaId = false,
   includeBotanyHobby = false
 ): RoadmapUnit[] {
   const units: RoadmapUnit[] = [];
@@ -21,7 +21,8 @@ function build100DaysForWorld(
   for (const arc of arcs) {
     for (const [title, subtitle, skills] of arc.themes) {
       if (dayNum > 100) break;
-      const isDay1 = dayNum === 1 && hasDay1BuiltIn;
+      const isDay1Zeta = dayNum === 1 && hasDay1ZetaId;
+      const isBuiltInDay = dayNum <= 5;
       const prevTitle = units[dayNum - 2]?.title;
       const prereqNote =
         dayNum > 1
@@ -33,13 +34,13 @@ function build100DaysForWorld(
         : "";
 
       units.push({
-        id: isDay1 ? "day-1-zeta-vortex" : `${worldId}-day-${dayNum}`,
+        id: isDay1Zeta ? "day-1-zeta-vortex" : `${worldId}-day-${dayNum}`,
         worldId,
         order: dayNum,
         phaseLabel: arc.phase,
         prerequisiteDay: dayNum > 1 ? dayNum - 1 : undefined,
-        title: isDay1 ? "Day 1: Operation Zeta Vortex" : `Day ${dayNum}: ${title}`,
-        subtitle: isDay1
+        title: isDay1Zeta ? "Day 1: Operation Zeta Vortex" : `Day ${dayNum}: ${title}`,
+        subtitle: isDay1Zeta
           ? "Prime Cryptography, Navier-Stokes Cooling & Red Team Breach"
           : subtitle,
         domain,
@@ -47,7 +48,7 @@ function build100DaysForWorld(
         difficulty: arc.difficulty,
         skills,
         promptSeed: `${prereqNote} Focus on ${subtitle}.${botanyNote} Include cross-location clues across Office, Security SOC, Math Lab, Water Cooler, Cafeteria, Campus Park, and a Boardroom synthesis defense.`,
-        isBuiltIn: isDay1,
+        isBuiltIn: isBuiltInDay,
       });
       dayNum++;
     }
@@ -260,6 +261,21 @@ const BIO_ECOLOGY_ARCS: ArcSpec[] = [
   },
 ];
 
+const LINUX_CLOUD_ARCS: ArcSpec[] = [
+  {
+    phase: "Tier 1 · Foundations (Days 1–25)",
+    difficulty: "Foundational",
+    arcTitle: "Linux Internals, Containers, Cloud Networking & SRE",
+    themes: [
+      ["The Rogue Cron Daemon", "Linux Processes, Cron Persistence, Permissions & Systemd Forensics", ["Linux Permissions", "Cron Forensics", "Least Privilege"]],
+      ["Container Namespace Escape", "Docker Isolation, Rootless Containers & Host Socket Mounts", ["Docker Security", "Linux Namespaces", "Container Hardening"]],
+      ["Zero-Trust Firewall Mesh", "CIDR Subnets, Default-Deny Firewalls & Reverse Proxies", ["CIDR Math", "Cloud Security Groups", "Zero-Trust Ingress"]],
+      ["Distributed Log Storm", "Exponential Backoff, Retry Storms & Queueing Stability", ["Distributed Systems", "Jittered Backoff", "SRE Resilience"]],
+      ["Week 1 Capstone: Nebula Cloud Outage", "Synthesizing Linux Perms, Docker Isolation, CIDR & SRE Backoff", ["Cloud SRE Synthesis", "Incident Response", "Boardroom Defense"]],
+    ],
+  },
+];
+
 export const DEFAULT_WORLDS: WorldTrack[] = [
   {
     id: "world-cyber-math",
@@ -267,7 +283,7 @@ export const DEFAULT_WORLDS: WorldTrack[] = [
     campusName: "Helios Research Campus",
     domain: "Math with AI + Red Team Cyber + Garden Botany",
     description:
-      "100 progressively scaffolded workdays blending frontier Math & AI discoveries (Riemann, Navier-Stokes, neural proofs), ethical Red Team cybersecurity, and a cozy Campus Garden botany hobby.",
+      "100 progressively scaffolded workdays blending frontier Math & AI discoveries, ethical Red Team cybersecurity, and Campus Garden botany. Days 1–5 are built in!",
     days: build100DaysForWorld(
       "world-cyber-math",
       "Helios Research Campus",
@@ -283,7 +299,7 @@ export const DEFAULT_WORLDS: WorldTrack[] = [
     campusName: "Quantum Engineering Campus",
     domain: "Physics + Chemistry",
     description:
-      "100 progressive engineering & science workdays covering thermodynamics, optics, fluid dynamics, chemical equilibrium, and materials.",
+      "100 progressive engineering & science workdays covering resonance, thermodynamics, stoichiometry, optics, and fluid dynamics. Days 1–5 are built in!",
     days: build100DaysForWorld(
       "world-physics-chem",
       "Quantum Engineering Campus",
@@ -298,12 +314,27 @@ export const DEFAULT_WORLDS: WorldTrack[] = [
     campusName: "Eden Biosphere Campus",
     domain: "Biology + Ecology",
     description:
-      "100 progressive life-science workdays covering predator-prey ecosystems, genetics, bioreactors, epidemiology, and environmental forensics.",
+      "100 progressive life-science workdays covering predator-prey cascades, enzyme kinetics, watershed ecology, and genetics. Days 1–5 are built in!",
     days: build100DaysForWorld(
       "world-bio-ecology",
       "Eden Biosphere Campus",
       "Biology + Ecology",
       BIO_ECOLOGY_ARCS,
+      false
+    ),
+  },
+  {
+    id: "world-linux-cloud",
+    name: "World 4: Linux, Cloud & Systems Ops",
+    campusName: "Nebula Cloud Campus",
+    domain: "Linux + Cloud + Distributed SRE",
+    description:
+      "100 progressive infrastructure workdays covering Linux permissions, Docker isolation, CIDR firewalls, and distributed SRE resilience. Days 1–5 are built in!",
+    days: build100DaysForWorld(
+      "world-linux-cloud",
+      "Nebula Cloud Campus",
+      "Linux + Cloud + Distributed SRE",
+      LINUX_CLOUD_ARCS,
       false
     ),
   },
