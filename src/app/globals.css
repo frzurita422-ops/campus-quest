@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="campus-paper"] {
+  --bg-canvas: #e5ede8;
+  --surface-paper: #f8f6f0;
+  --surface-paper-warm: #f1eee4;
+  --surface-teal: #e5efea;
+  --border-hairline: #d4d0c4;
+  --border-strong: #b4af9f;
+  --ink-primary: #14261f;
+  --ink-secondary: #34473f;
+  --ink-muted: #5d6e66;
+  --accent-green: #2d624d;
+  --accent-terracotta: #a73e2c;
+}
+
+[data-theme="midnight-soc"] {
+  --bg-canvas: #0b111a;
+  --surface-paper: #121b28;
+  --surface-paper-warm: #192435;
+  --surface-teal: #112a29;
+  --border-hairline: #253449;
+  --border-strong: #394e6b;
+  --ink-primary: #eef4fa;
+  --ink-secondary: #b9c9dc;
+  --ink-muted: #8298b3;
+  --accent-green: #34d399;
+  --accent-terracotta: #f87171;
+}
+
+[data-theme="sage-archive"] {
+  --bg-canvas: #dce6df;
+  --surface-paper: #f4f7f5;
+  --surface-paper-warm: #e8efe9;
+  --surface-teal: #d7e8df;
+  --border-hairline: #c2d1c8;
+  --border-strong: #9bb3a5;
+  --ink-primary: #13251d;
+  --ink-secondary: #2c4338;
+  --ink-muted: #536b5f;
+  --accent-green: #1f5c44;
+  --accent-terracotta: #b45309;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}

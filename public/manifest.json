@@ -1,0 +1,9 @@
+{
+  "name": "Campus Quest — 3D Tech-Campus RPG Studio",
+  "short_name": "Campus Quest",
+  "description": "3D Tech-Campus Office RPG & Prompt-Driven JSON Studio for Cybersecurity & Applied Math.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e5ede8",
+  "theme_color": "#14261f"
+}
