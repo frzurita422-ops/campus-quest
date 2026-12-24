@@ -193,21 +193,21 @@ function createTreeMesh(scale = 1): THREE.Group {
   return g;
 }
 
-// Per-room camera presets so every room is framed close-up & richly composed!
+// Per-room camera presets: close enough for rich detail, with enough breathing room so every pin stays cleanly on screen!
 const CAMERA_PRESETS: Record<
   CampusLocationId,
   { radius: number; height: number; lookY: number; lookZ: number }
 > = {
-  office: { radius: 4.35, height: 2.55, lookY: 1.38, lookZ: -0.45 },
-  security_lab: { radius: 5.05, height: 2.65, lookY: 1.45, lookZ: -0.5 },
-  math_lab: { radius: 5.15, height: 2.75, lookY: 1.55, lookZ: -0.6 },
-  watercooler: { radius: 4.95, height: 2.45, lookY: 1.3, lookZ: -0.9 },
-  cafeteria: { radius: 6.2, height: 3.15, lookY: 1.25, lookZ: -0.5 },
-  park: { radius: 7.4, height: 3.7, lookY: 1.05, lookZ: -0.3 },
-  boardroom: { radius: 5.6, height: 2.85, lookY: 1.45, lookZ: -0.6 },
-  chem_lab: { radius: 5.05, height: 2.65, lookY: 1.45, lookZ: -0.5 },
-  bio_greenhouse: { radius: 5.4, height: 2.75, lookY: 1.4, lookZ: -0.6 },
-  design_studio: { radius: 4.85, height: 2.55, lookY: 1.42, lookZ: -0.5 },
+  office: { radius: 5.05, height: 2.75, lookY: 1.5, lookZ: -0.45 },
+  security_lab: { radius: 5.75, height: 2.85, lookY: 1.55, lookZ: -0.5 },
+  math_lab: { radius: 5.85, height: 2.95, lookY: 1.65, lookZ: -0.6 },
+  watercooler: { radius: 5.6, height: 2.65, lookY: 1.4, lookZ: -0.9 },
+  cafeteria: { radius: 6.8, height: 3.3, lookY: 1.35, lookZ: -0.5 },
+  park: { radius: 7.9, height: 3.85, lookY: 1.15, lookZ: -0.3 },
+  boardroom: { radius: 6.25, height: 3.0, lookY: 1.55, lookZ: -0.6 },
+  chem_lab: { radius: 5.75, height: 2.85, lookY: 1.55, lookZ: -0.5 },
+  bio_greenhouse: { radius: 6.05, height: 2.9, lookY: 1.5, lookZ: -0.6 },
+  design_studio: { radius: 5.55, height: 2.75, lookY: 1.55, lookZ: -0.5 },
 };
 
 export default function CampusScene3D({
@@ -1856,9 +1856,9 @@ export default function CampusScene3D({
         const h = container.clientHeight || 500;
         const nextProjected: ProjectedHotspot[] = hotspots.map((hs) => {
           const v = hs.worldPos.clone().project(camera);
-          const x = (v.x * 0.5 + 0.5) * w;
-          const y = (-v.y * 0.5 + 0.5) * h;
-          const visible = v.z < 1 && x > 18 && x < w - 18 && y > 18 && y < h - 18;
+          const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * w, 56, w - 56);
+          const y = THREE.MathUtils.clamp((-v.y * 0.5 + 0.5) * h, 34, h - 24);
+          const visible = v.z < 1;
           return {
             id: hs.id,
             label: hs.label,

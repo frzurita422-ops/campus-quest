@@ -67,7 +67,7 @@ export default function CampusStudio() {
   const [customCampaigns, setCustomCampaigns] = useState<Record<string, CampaignJSON>>({});
   const [completedDays, setCompletedDays] = useState<Record<string, boolean>>({});
   const [view, setView] = useState<
-    "roadmap" | "campus" | "memo" | "folder" | "terminal" | "gossip" | "sidequest" | "encounter"
+    "roadmap" | "campus" | "memo" | "folder" | "terminal" | "gossip" | "sidequest" | "encounter" | "directory"
   >("roadmap");
   const [progress, setProgress] = useState<PlayerProgress>(() =>
     createInitialProgress(DAY_1_CAMPAIGN.id)
@@ -92,6 +92,7 @@ export default function CampusStudio() {
         | "gossip"
         | "sidequest"
         | "encounter"
+        | "directory"
     ) => {
       setView(next);
       if (typeof window !== "undefined") {
@@ -300,7 +301,7 @@ export default function CampusStudio() {
     } else if (action === "sidequest") {
       navigateView("sidequest");
     } else if (action === "map") {
-      navigateView("roadmap");
+      navigateView("directory");
     } else if (action === "encounter") {
       const localEncs = campaign.encounters.filter(
         (e) => e.locationId === progress.currentLocation
@@ -453,6 +454,84 @@ export default function CampusStudio() {
                 Enter 3D Campus →
               </button>
             </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (view === "directory") {
+    return (
+      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+        <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)] shadow-xs">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+            <button
+              type="button"
+              onClick={() => navigateView("campus")}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-bold text-[var(--surface-paper)] hover:bg-[var(--accent-green)]"
+            >
+              ← Back to 3D Campus
+            </button>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-green)]">
+              {campaign.campusName} · In-Game Directory
+            </span>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-5xl flex-1 p-4 sm:p-6">
+          <div className="mb-4">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold">
+              Campus Buildings & Rooms
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--ink-secondary)]">
+              Select any campus room below to travel there directly inside your current workday.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ALL_LOCATIONS.map((locId) => {
+              const meta = LOCATION_META[locId];
+              const isHere = progress.currentLocation === locId;
+              const openInRoom =
+                campaign.encounters.filter(
+                  (e) => e.locationId === locId && !progress.solvedEncounters[e.id]?.correct
+                ).length +
+                campaign.gossipEntries.filter(
+                  (g) => g.locationId === locId && !progress.heardGossip.includes(g.id)
+                ).length;
+
+              return (
+                <button
+                  key={locId}
+                  type="button"
+                  onClick={() => {
+                    handleTravel(locId);
+                    navigateView("campus");
+                  }}
+                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition ${
+                    isHere
+                      ? "border-[var(--accent-green)] bg-[var(--surface-teal)] shadow-xs"
+                      : "border-[var(--border-hairline)] bg-[var(--surface-paper)] hover:border-[var(--accent-green)]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                        {meta.wing}
+                      </span>
+                      {openInRoom > 0 && (
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent-terracotta)] px-1.5 text-[10px] font-bold text-white">
+                          {openInRoom}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 font-serif text-lg font-bold">{meta.name}</div>
+                    <p className="mt-1 text-xs text-[var(--ink-secondary)]">{meta.tagline}</p>
+                  </div>
+                  <div className="mt-3 text-xs font-bold text-[var(--accent-green)]">
+                    {isHere ? "Currently Here →" : "Travel to Room →"}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </main>
       </div>
