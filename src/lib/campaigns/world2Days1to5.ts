@@ -20,7 +20,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Pendulum Law",
         title: "Simple Harmonic Motion & Resonance",
         category: "Physics Spec",
-        loc: "math_lab",
+        loc: "chem_lab",
         summary: "A pendulum's period T = 2π√(L/g) depends on length L and gravity g—NOT on mass!",
         body: [
           "When an external periodic force matches a structure's natural frequency f₀ = 1/T, energy builds up cycle after cycle—causing resonance (the same physics that shattered the Tacoma Narrows Bridge).",
@@ -41,7 +41,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/lab/sensors/vibration_fft.log",
-        loc: "math_lab",
+        loc: "chem_lab",
         classification: "VIBRATION FFT",
         command: "python3 fft_peak.py /lab/sensors/table_accel.csv",
         lines: [
@@ -91,7 +91,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     encounters: [
       {
         id: "w2d1-enc-1",
-        locationId: "math_lab",
+        locationId: "chem_lab",
         questType: "main",
         title: "RPM to Frequency Conversion (Numeric)",
         scenario: "If the HVAC chiller rotates at 180 RPM (revolutions per minute), what driving frequency in Hertz (cycles per second) does it produce?",
@@ -141,7 +141,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Ideal Gas",
         title: "Why PV = nRT Demands Absolute Temperature (Kelvin)",
         category: "Thermodynamics",
-        loc: "math_lab",
+        loc: "chem_lab",
         summary: "Never plug Celsius into PV = nRT! Convert using K = °C + 273.15.",
         body: [
           "At constant volume V and constant moles n, pressure P is directly proportional to absolute temperature T in Kelvin (P₂/P₁ = T₂/T₁).",
@@ -162,7 +162,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/lab/thermo/vessel_pressure.log",
-        loc: "math_lab",
+        loc: "chem_lab",
         classification: "THERMO LOG",
         command: "cat /lab/thermo/vessel_pressure.log",
         lines: [
@@ -244,7 +244,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Neutralization",
         title: "Molarity & 1:1 Acid-Base Stoichiometry",
         category: "Chemistry Spec",
-        loc: "math_lab",
+        loc: "chem_lab",
         summary: "Moles = Molarity (mol/L) × Volume (L). For HCl + NaOH, 1 mole of acid requires exactly 1 mole of base.",
         body: [
           "A 2.0 L spill of 1.0 M HCl contains 2.0 × 1.0 = 2.0 moles of H⁺ ions. Neutralizing it completely requires exactly 2.0 moles of NaOH.",
@@ -265,7 +265,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/lab/chem/spill_sensor.log",
-        loc: "math_lab",
+        loc: "chem_lab",
         classification: "CHEM SENSOR",
         command: "cat /lab/chem/spill_sensor.log",
         lines: [
@@ -348,7 +348,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Snell's Law",
         title: "Refraction & Total Internal Reflection (TIR)",
         category: "Optics Note",
-        loc: "math_lab",
+        loc: "chem_lab",
         summary: "Fiber optics trap light inside a high-index glass core (n₁ = 1.50) surrounded by lower-index cladding (n₂ = 1.45) using Total Internal Reflection.",
         body: [
           "Snell's Law states n₁ sin(θ₁) = n₂ sin(θ₂). When light travels from a denser core (n₁) toward lower-index cladding (n₂) at an angle steeper than the critical angle θc = arcsin(n₂/n₁), 100% of the light reflects back inside!",
@@ -465,7 +465,7 @@ export const WORLD_2_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/lab/audit/week1_cert.log",
-        loc: "math_lab",
+        loc: "chem_lab",
         classification: "CERTIFICATION",
         command: "cat /lab/audit/week1_cert.log",
         lines: [

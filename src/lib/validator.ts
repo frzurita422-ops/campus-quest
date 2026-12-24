@@ -8,6 +8,9 @@ const VALID_LOCATIONS: Set<CampusLocationId> = new Set([
   "park",
   "security_lab",
   "math_lab",
+  "chem_lab",
+  "bio_greenhouse",
+  "design_studio",
 ]);
 
 export interface ValidationResult {

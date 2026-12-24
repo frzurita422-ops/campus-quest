@@ -91,9 +91,9 @@ export function buildStructuredCampaign(spec: MiniCampaignSpec): CampaignJSON {
       },
       {
         id: `${spec.id}-obj-2`,
-        title: "Audit Telemetry in Security SOC & Math Lab",
-        locationId: "security_lab",
-        detail: "Analyze logs, run calculations, and verify anomalies.",
+        title: "Audit Telemetry & Lab Instruments",
+        locationId: spec.terminals[0]?.loc ?? "security_lab",
+        detail: "Analyze logs, run calculations, and verify anomalies in the specialized lab.",
       },
       {
         id: `${spec.id}-obj-3`,

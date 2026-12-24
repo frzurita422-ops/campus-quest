@@ -192,6 +192,27 @@ export const LOCATION_META: Record<
     tagline: "Analyze prime distributions, fluid dynamics, probability models, and proofs.",
     accent: "#6d28d9",
   },
+  chem_lab: {
+    name: "Physics & Chemistry Wet Lab",
+    shortName: "Chem & Phys Lab",
+    wing: "Quantum Wing — Lab 204",
+    tagline: "Inspect optical benches, pressurized vessels, stoichiometry flasks, and fume hoods.",
+    accent: "#0284c7",
+  },
+  bio_greenhouse: {
+    name: "Biology & Ecology Greenhouse",
+    shortName: "Bio Greenhouse",
+    wing: "Eden Conservatory",
+    tagline: "Monitor bioreactors, botanical specimens, watershed sensors, and genetic diversity.",
+    accent: "#16a34a",
+  },
+  design_studio: {
+    name: "VibeCoder Design & Ship Studio",
+    shortName: "Vibe Studio",
+    wing: "Prism Loft — Floor 6",
+    tagline: "Build modern UI systems, audit live deployments, and ship AI-assisted web products.",
+    accent: "#db2777",
+  },
 };
 
 export function exportFieldReportMarkdown(campaign: CampaignJSON, progress: PlayerProgress): string {

@@ -41,7 +41,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/bio/meadow/census_2026.csv",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         classification: "ECOLOGY CENSUS",
         command: "cat /bio/meadow/census_2026.csv",
         lines: [
@@ -130,7 +130,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Enzymes",
         title: "Optimal Temperature vs Protein Denaturation",
         category: "Biochemistry Note",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         summary: "Enzymes speed up up to their optimal temperature (~37°C), then sharply collapse as heat unfolds (denatures) their 3D active site.",
         body: [
           "Enzymes are folded 3D proteins held together by delicate hydrogen bonds. Mild warmth increases molecular collisions, speeding catalysis—but excessive heat (72°C) permanently unfolds the active site, destroying activity!",
@@ -145,7 +145,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/bio/reactor/enzyme_curve.log",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         classification: "BIOREACTOR",
         command: "cat /bio/reactor/enzyme_curve.log",
         lines: [
@@ -237,7 +237,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/bio/pond/water_quality.log",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         classification: "HYDROLOGY",
         command: "cat /bio/pond/water_quality.log",
         lines: [
@@ -320,7 +320,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
         tab: "01 · Hardy-Weinberg",
         title: "Calculating Hidden Genetic Carriers",
         category: "Genetics Math",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         summary: "If recessive phenotype q² = 0.16, then q = √0.16 = 0.40, p = 1 - q = 0.60, and heterozygous carriers 2pq = 2(0.6)(0.4) = 0.48 (48%)!",
         body: [
           "Hardy-Weinberg equilibrium models a baseline population with no selection, mutation, migration, or drift. Deviations from p² + 2pq + q² = 1 reveal active evolutionary forces!",
@@ -340,7 +340,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/bio/genetics/orchid_alleles.log",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         classification: "GENETICS",
         command: "cat /bio/genetics/orchid_alleles.log",
         lines: [
@@ -432,7 +432,7 @@ export const WORLD_3_DAYS_1_TO_5: Record<string, CampaignJSON> = {
     terminals: [
       {
         filename: "/bio/audit/week1_eden.log",
-        loc: "math_lab",
+        loc: "bio_greenhouse",
         classification: "BIOSPHERE AUDIT",
         command: "cat /bio/audit/week1_eden.log",
         lines: [

@@ -205,6 +205,9 @@ const CAMERA_PRESETS: Record<
   cafeteria: { radius: 6.2, height: 3.15, lookY: 1.25, lookZ: -0.5 },
   park: { radius: 7.4, height: 3.7, lookY: 1.05, lookZ: -0.3 },
   boardroom: { radius: 5.6, height: 2.85, lookY: 1.45, lookZ: -0.6 },
+  chem_lab: { radius: 5.05, height: 2.65, lookY: 1.45, lookZ: -0.5 },
+  bio_greenhouse: { radius: 5.4, height: 2.75, lookY: 1.4, lookZ: -0.6 },
+  design_studio: { radius: 4.85, height: 2.55, lookY: 1.42, lookZ: -0.5 },
 };
 
 export default function CampusScene3D({
@@ -1341,6 +1344,406 @@ export default function CampusScene3D({
 
       const plant = createPottedPlant(1.25);
       plant.position.set(3.1, 0, -2.6);
+      roomGroup.add(plant);
+    }
+
+    // ===================== 8. PHYSICS & CHEMISTRY WET LAB =====================
+    else if (location === "chem_lab") {
+      buildIndoorShell(0xdbe4ea, 0xf4f8fb, 0xe4eef4, 0x0369a1);
+
+      // Periodic Table & Optical Diagram Wall Chart
+      const chartTex = makeCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+        ctx.fillStyle = "#0c4a6e";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("PERIODIC TABLE & LAB CONSTANTS", 36, 52);
+        const colors = ["#bae6fd", "#fde68a", "#bbf7d0", "#fecdd3", "#ddd6fe"];
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 10; c++) {
+            ctx.fillStyle = colors[(r + c) % colors.length];
+            ctx.fillRect(36 + c * 44, 74 + r * 32, 38, 26);
+          }
+        }
+        ctx.fillStyle = "#0369a1";
+        ctx.font = "bold 16px monospace";
+        ctx.fillText("PV = nRT (K)  |  pH = -log[H+]  |  n1 sin(θ1) = n2 sin(θ2)", 34, 224);
+      });
+      const chart = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 1.85, 0.08),
+        new THREE.MeshStandardMaterial({ map: chartTex, roughness: 0.35 })
+      );
+      chart.position.set(0, 2.55, -3.45);
+      roomGroup.add(chart);
+      registerHotspot(
+        chart,
+        "hs-chem-enc",
+        "Lab Bench Puzzles",
+        "encounter",
+        new THREE.Vector3(0, 3.65, -3.45),
+        b.encountersOpen
+      );
+
+      // Stainless-Steel Chemical Lab Bench
+      const benchTop = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, 0.14, 1.55),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.45 })
+      );
+      benchTop.position.set(0, 1.05, -0.35);
+      benchTop.castShadow = true;
+      roomGroup.add(benchTop);
+
+      const benchCabinet = new THREE.Mesh(
+        new THREE.BoxGeometry(4.1, 0.98, 1.35),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
+      );
+      benchCabinet.position.set(0, 0.49, -0.35);
+      roomGroup.add(benchCabinet);
+
+      // Glowing Glass Flasks & Beakers with Animated Rising Bubbles!
+      const flaskColors = [0x10b981, 0x38bdf8, 0xf59e0b];
+      flaskColors.forEach((col, i) => {
+        const fx = -1.35 + i * 0.52;
+        const flask = new THREE.Mesh(
+          new THREE.ConeGeometry(0.18, 0.42, 16),
+          new THREE.MeshStandardMaterial({
+            color: col,
+            transparent: true,
+            opacity: 0.78,
+            roughness: 0.15,
+            emissive: col,
+            emissiveIntensity: 0.2,
+          })
+        );
+        flask.position.set(fx, 1.33, -0.45);
+        roomGroup.add(flask);
+
+        const neck = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.06, 0.22, 12),
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55 })
+        );
+        neck.position.set(fx, 1.6, -0.45);
+        roomGroup.add(neck);
+
+        const vapor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 8, 8),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5 })
+        );
+        vapor.position.set(fx, 1.8, -0.45);
+        roomGroup.add(vapor);
+        animatedObjects.push((t) => {
+          vapor.position.y = 1.75 + ((t * 0.35 + i * 0.3) % 0.45);
+        });
+      });
+
+      // Lab Sensor Monitor on right of bench
+      const chemScreenTex = makeCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = "#082f49";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 22px monospace";
+        ctx.fillText("QUANTUM LAB TELEMETRY", 24, 48);
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "17px monospace";
+        ctx.fillText("PRESSURE: 5.0 atm | pH: 7.0", 24, 102);
+        ctx.fillText("OPTICAL LOSS: -0.2 dB [OK]", 24, 142);
+        ctx.fillStyle = "#4ade80";
+        ctx.fillText("> CLICK TO INSPECT LOGS", 24, 204);
+      });
+      const chemMonitor = new THREE.Mesh(
+        new THREE.BoxGeometry(1.35, 0.85, 0.08),
+        new THREE.MeshStandardMaterial({ map: chemScreenTex, roughness: 0.25 })
+      );
+      chemMonitor.position.set(1.15, 1.62, -0.65);
+      chemMonitor.rotation.y = -0.18;
+      roomGroup.add(chemMonitor);
+      registerHotspot(
+        chemMonitor,
+        "hs-chem-term",
+        "Lab Telemetry",
+        "terminal",
+        new THREE.Vector3(1.15, 2.25, -0.65),
+        b.terminalUnread
+      );
+
+      // Lab Folder on front-left of bench
+      const labFolder = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.05, 0.58),
+        new THREE.MeshStandardMaterial({ color: 0xe6be6d, roughness: 0.65 })
+      );
+      labFolder.position.set(-0.95, 1.15, 0.1);
+      labFolder.rotation.y = 0.14;
+      roomGroup.add(labFolder);
+      registerHotspot(
+        labFolder,
+        "hs-chem-folder",
+        "Lab Folder",
+        "folder",
+        new THREE.Vector3(-0.95, 1.52, 0.1),
+        b.folderUnread
+      );
+    }
+
+    // ===================== 9. BIOLOGY & ECOLOGY GREENHOUSE =====================
+    else if (location === "bio_greenhouse") {
+      buildIndoorShell(0xc6d6c3, 0xe8f5e9, 0xd8ecda, 0x166534);
+
+      // Sunlit Conservatory Glass Skylight Wall
+      const glassPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.2, 2.6),
+        new THREE.MeshBasicMaterial({ color: 0xd1fae5 })
+      );
+      glassPanel.position.set(0, 2.65, -3.45);
+      roomGroup.add(glassPanel);
+
+      // Arched Greenhouse Frame Ribs
+      [-3.2, -1.6, 0, 1.6, 3.2].forEach((rx) => {
+        const rib = new THREE.Mesh(
+          new THREE.BoxGeometry(0.1, 3.8, 0.1),
+          new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.5 })
+        );
+        rib.position.set(rx, 2.0, -3.42);
+        roomGroup.add(rib);
+      });
+
+      // Glowing Cylindrical Algae Bioreactor (Animated Rising Bubbles!)
+      const reactorBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.62, 0.55, 20),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
+      );
+      reactorBase.position.set(-1.55, 0.275, -0.65);
+      roomGroup.add(reactorBase);
+
+      const reactorGlass = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.46, 1.65, 20),
+        new THREE.MeshStandardMaterial({
+          color: 0x22c55e,
+          transparent: true,
+          opacity: 0.62,
+          emissive: 0x15803d,
+          emissiveIntensity: 0.35,
+          roughness: 0.15,
+        })
+      );
+      reactorGlass.position.set(-1.55, 1.38, -0.65);
+      roomGroup.add(reactorGlass);
+
+      for (let i = 0; i < 4; i++) {
+        const bbl = new THREE.Mesh(
+          new THREE.SphereGeometry(0.06, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xbbf7d0 })
+        );
+        bbl.position.set(-1.55 + (i - 1.5) * 0.12, 0.8, -0.65);
+        roomGroup.add(bbl);
+        animatedObjects.push((t) => {
+          bbl.position.y = 0.72 + ((t * 0.45 + i * 0.35) % 1.35);
+        });
+      }
+      registerHotspot(
+        reactorGlass,
+        "hs-bio-term",
+        "Bioreactor Logs",
+        "terminal",
+        new THREE.Vector3(-1.55, 2.45, -0.65),
+        b.terminalUnread
+      );
+
+      // Raised Botanical Specimen Planter Bed with Lush Plants
+      const planter = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.78, 1.35),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+      );
+      planter.position.set(1.35, 0.39, -0.55);
+      planter.castShadow = true;
+      roomGroup.add(planter);
+
+      const soilBed = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 0.08, 1.15),
+        new THREE.MeshStandardMaterial({ color: 0x3e2723 })
+      );
+      soilBed.position.set(1.35, 0.79, -0.55);
+      roomGroup.add(soilBed);
+
+      [0.55, 1.35, 2.15].forEach((px, idx) => {
+        const p = createPottedPlant(0.95);
+        p.position.set(px, 0.78, -0.55);
+        roomGroup.add(p);
+        animatedObjects.push((t) => {
+          p.rotation.z = Math.sin(t * 1.3 + idx) * 0.04;
+        });
+      });
+      registerHotspot(
+        planter,
+        "hs-bio-enc",
+        "Ecology Lab",
+        "encounter",
+        new THREE.Vector3(1.35, 1.85, -0.55),
+        b.encountersOpen
+      );
+
+      // Greenhouse Field Folder on side table
+      const bioTable = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.85, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.6 })
+      );
+      bioTable.position.set(0, 0.425, 0.85);
+      roomGroup.add(bioTable);
+      const bioFolder = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.05, 0.56),
+        new THREE.MeshStandardMaterial({ color: 0xe6be6d, roughness: 0.65 })
+      );
+      bioFolder.position.set(0, 0.88, 0.85);
+      roomGroup.add(bioFolder);
+      registerHotspot(
+        bioFolder,
+        "hs-bio-folder",
+        "Field Dossier",
+        "folder",
+        new THREE.Vector3(0, 1.28, 0.85),
+        b.folderUnread
+      );
+    }
+
+    // ===================== 10. VIBECODER DESIGN & SHIP STUDIO =====================
+    else if (location === "design_studio") {
+      buildIndoorShell(0xd6d1c7, 0xf8f5f0, 0xede8df, 0x1e293b);
+
+      // Warm Creative Studio Rug
+      const studioRug = new THREE.Mesh(
+        new THREE.BoxGeometry(5.0, 0.02, 3.0),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.95 })
+      );
+      studioRug.position.set(0, 0.01, -0.2);
+      roomGroup.add(studioRug);
+
+      // Color Swatch & Wireframe Moodboard on Back Wall
+      const moodTex = makeCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = "#18181b";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#f472b6";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("PRISM VIBECODER STUDIO // UI SYSTEM", 28, 48);
+        const swatches = ["#ec4899", "#8b5cf6", "#10b981", "#f59e0b", "#38bdf8"];
+        swatches.forEach((hex, idx) => {
+          ctx.fillStyle = hex;
+          ctx.fillRect(32 + idx * 88, 76, 72, 64);
+        });
+        ctx.fillStyle = "#e4e4e7";
+        ctx.font = "16px monospace";
+        ctx.fillText("LCP < 1.8s  |  CLS < 0.05  |  PWA READY", 32, 186);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText("CLICK BOARD TO SOLVE SHIP CHALLENGES", 32, 220);
+      });
+      const moodboard = new THREE.Mesh(
+        new THREE.BoxGeometry(4.0, 1.75, 0.08),
+        new THREE.MeshStandardMaterial({ map: moodTex, roughness: 0.3 })
+      );
+      moodboard.position.set(0, 2.55, -3.45);
+      roomGroup.add(moodboard);
+      registerHotspot(
+        moodboard,
+        "hs-vibe-enc",
+        "Ship Challenges",
+        "encounter",
+        new THREE.Vector3(0, 3.62, -3.45),
+        b.encountersOpen
+      );
+
+      // Sleek Standing Desk + Studio Chair
+      const vibeDesk = new THREE.Mesh(
+        new THREE.BoxGeometry(4.1, 0.12, 1.6),
+        new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.35 })
+      );
+      vibeDesk.position.set(0, 1.08, -0.35);
+      vibeDesk.castShadow = true;
+      roomGroup.add(vibeDesk);
+
+      [-1.8, 1.8].forEach((lx) => {
+        const leg = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 1.04, 1.2),
+          new THREE.MeshStandardMaterial({ color: 0x18181b })
+        );
+        leg.position.set(lx, 0.52, -0.35);
+        roomGroup.add(leg);
+      });
+
+      const vibeChair = createOfficeChair(0xdb2777);
+      vibeChair.position.set(0.2, 0, 1.05);
+      roomGroup.add(vibeChair);
+
+      // Ultrawide Curved VibeCoder Display
+      const codeTex = makeCanvasTexture((ctx, w, h) => {
+        ctx.fillStyle = "#09090b";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#a855f7";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText("AI AGENT // LIVE PREVIEW BUILD", 22, 42);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "16px monospace";
+        ctx.fillText("✓ Next.js + Tailwind + Static PWA", 22, 86);
+        ctx.fillText("✓ Zero Server Secrets Exposed", 22, 118);
+        ctx.fillText("✓ Lighthouse Score: 99 / 100", 22, 150);
+        ctx.fillStyle = "#f472b6";
+        ctx.fillText("> CLICK DISPLAY TO AUDIT CODE_", 22, 204);
+      });
+      const ultrawide = new THREE.Mesh(
+        new THREE.BoxGeometry(2.15, 0.95, 0.08),
+        new THREE.MeshStandardMaterial({ map: codeTex, roughness: 0.2 })
+      );
+      ultrawide.position.set(0.1, 1.7, -0.7);
+      roomGroup.add(ultrawide);
+      registerHotspot(
+        ultrawide,
+        "hs-vibe-term",
+        "Code & Audit",
+        "terminal",
+        new THREE.Vector3(0.1, 2.38, -0.7),
+        b.terminalUnread
+      );
+
+      // Tablet Mockup Stand on Right
+      const tabletStand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.72, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 })
+      );
+      tabletStand.position.set(1.5, 1.48, -0.35);
+      tabletStand.rotation.y = -0.35;
+      tabletStand.rotation.x = -0.15;
+      roomGroup.add(tabletStand);
+
+      // Glowing Neon Accent Strip behind desk
+      const neonBar = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 0.06, 0.06),
+        new THREE.MeshBasicMaterial({ color: 0xec4899 })
+      );
+      neonBar.position.set(0, 1.15, -1.16);
+      roomGroup.add(neonBar);
+      animatedObjects.push((t) => {
+        neonBar.scale.x = 0.96 + Math.sin(t * 2.4) * 0.04;
+      });
+
+      // Product Spec Folder on Left
+      const specFolder = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.05, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0xe6be6d, roughness: 0.65 })
+      );
+      specFolder.position.set(-1.35, 1.16, 0.05);
+      specFolder.rotation.y = 0.16;
+      roomGroup.add(specFolder);
+      registerHotspot(
+        specFolder,
+        "hs-vibe-folder",
+        "Product Brief",
+        "folder",
+        new THREE.Vector3(-1.35, 1.54, 0.05),
+        b.folderUnread
+      );
+
+      const plant = createPottedPlant(1.2);
+      plant.position.set(-2.9, 0, -2.5);
       roomGroup.add(plant);
     }
 

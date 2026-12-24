@@ -276,6 +276,36 @@ const LINUX_CLOUD_ARCS: ArcSpec[] = [
   },
 ];
 
+const VIBECODER_ARCS: ArcSpec[] = [
+  {
+    phase: "Tier 1 · Foundations (Days 1–25)",
+    difficulty: "Foundational",
+    arcTitle: "UI Craft, Stateless JSON Studios, Auth Security & Shipping PWAs",
+    themes: [
+      ["The Broken Hero Redesign", "Design Systems, Visual Hierarchy, Responsive Grids & Escaping 'AI Slop'", ["UI/UX Craft", "WCAG Contrast", "Responsive Grids"]],
+      ["Prompt-Driven JSON Studio", "Stateless Web Apps, Forgiving JSON Sanitizers & $0 Static Hosting", ["JSON Studios", "Sanitizers", "$0 Static Deploy"]],
+      ["API Keys & Auth Leak Audit", "Client vs Server Secrets, NEXT_PUBLIC Traps & Supabase RLS", ["Client/Server Secrets", "Supabase RLS", "Safe VibeCoding"]],
+      ["Core Web Vitals & Viral Launch", "LCP Speed, Layout Shift (CLS), OpenGraph Cards & PWA Installability", ["Web Performance", "OpenGraph SEO", "Android/Tablet PWA"]],
+      ["Week 1 Capstone: Ship the Micro-SaaS", "Synthesizing Design Craft, $0 Stateless Architecture, Safe Auth & Launch", ["Demo Day Pitch", "Shipping Playbook", "Full-Stack VibeCoding"]],
+    ],
+  },
+];
+
+const FINANCE_STARTUP_ARCS: ArcSpec[] = [
+  {
+    phase: "Tier 1 · Foundations (Days 1–25)",
+    difficulty: "Foundational",
+    arcTitle: "Unit Economics, Compounding, Conversion Funnels & Asymmetric Risk",
+    themes: [
+      ["Unit Economics & Pricing", "Gross Margin, CAC vs LTV & Why Cheap Pricing Can Bankrupt You", ["LTV vs CAC", "Gross Margins", "Pricing Strategy"]],
+      ["Compound Growth & Rule of 72", "Exponential Compounding, Inflation & Opportunity Cost", ["Rule of 72", "Compound Math", "Personal Finance"]],
+      ["Conversion Funnels & Distribution", "Traffic × Conversion Rate × Price & Finding Real Buyers", ["Funnel Math", "Playable Demos", "Distribution"]],
+      ["Expected Value & Risk Decisions", "Expected Value (EV), Asymmetric Bets & Avoiding Ruin", ["Expected Value", "Asymmetric Risk", "$0 Validation"]],
+      ["Week 1 Capstone: Profitable Indie Launch", "Synthesizing Unit Economics, Compounding, Funnels & Asymmetric Risk", ["Zero-Burn Business", "Venture Pitch", "Indie Strategy"]],
+    ],
+  },
+];
+
 export const DEFAULT_WORLDS: WorldTrack[] = [
   {
     id: "world-cyber-math",
@@ -338,6 +368,36 @@ export const DEFAULT_WORLDS: WorldTrack[] = [
       false
     ),
   },
+  {
+    id: "world-vibecoder",
+    name: "World 5: VibeCoder Web & AI Studio",
+    campusName: "Prism Creative Campus",
+    domain: "VibeCoding + Modern Web + AI Apps",
+    description:
+      "100 progressive builder workdays for shipping high-craft modern websites, stateless JSON studios, safe auth/RLS, fast PWAs, and AI web apps. Days 1–5 are built in!",
+    days: build100DaysForWorld(
+      "world-vibecoder",
+      "Prism Creative Campus",
+      "VibeCoding + Modern Web + AI Apps",
+      VIBECODER_ARCS,
+      false
+    ),
+  },
+  {
+    id: "world-finance-startup",
+    name: "World 6: Finance & Indie Startups",
+    campusName: "Meridian Venture Campus",
+    domain: "Finance + Economics + Startup Strategy",
+    description:
+      "100 progressive strategy workdays covering unit economics, compound growth, conversion funnels, expected value, and profitable solo launches. Days 1–5 are built in!",
+    days: build100DaysForWorld(
+      "world-finance-startup",
+      "Meridian Venture Campus",
+      "Finance + Economics + Startup Strategy",
+      FINANCE_STARTUP_ARCS,
+      false
+    ),
+  },
 ];
 
 export function createCustomWorld(name: string, campusName: string, domain: string): WorldTrack {
@@ -388,14 +448,17 @@ Once I answer (or say "go"), output ONLY the complete, valid JSON object inside 
 ================================================================
 PHASE 2 — WORLD & QUALITY REQUIREMENTS (45–60 MIN DEPTH)
 ================================================================
-The 3D game has 7 clickable campus locations. You MUST use these exact locationId strings:
-- "office"       (Your Desk: Manila Case Folder, Workstation Monitor, Triage Clipboard, Campus Map)
-- "boardroom"    (Executive Boardroom: High-stakes stakeholder questions & Final Boss Defense)
-- "watercooler"  (Water Cooler Lounge: Coworker whispers, contradictions, red herrings)
-- "cafeteria"    (Campus Cafeteria: Espresso counter, lunch gossip, side quests)
-- "park"         (Campus Park & Gardens: Outdoor encounters, cozy botany hobby clues/side quests & big-picture synthesis riddles)
-- "security_lab" (Cybersecurity SOC & Server Room: Ethical Red Team engagements, firewall logs, packet captures, threat forensics)
-- "math_lab"     (Applied Math & AI Research Lab: Frontier math discoveries, AI optimization/proofs, equations, probability, modeling)
+The 3D game has 10 clickable campus locations. You MUST use these exact locationId strings:
+- "office"         (Your Desk: Manila Case Folder, Workstation Monitor, Triage Clipboard, Campus Map)
+- "boardroom"      (Executive Boardroom: High-stakes stakeholder questions & Final Boss Defense)
+- "watercooler"    (Water Cooler Lounge: Coworker whispers, contradictions, red herrings)
+- "cafeteria"      (Campus Cafeteria: Espresso counter, lunch gossip, side quests)
+- "park"           (Campus Park & Gardens: Outdoor encounters, cozy botany hobby clues/side quests & big-picture synthesis riddles)
+- "security_lab"   (Cybersecurity SOC & Server Room: Ethical Red Team engagements, firewall logs, packet captures, threat forensics)
+- "math_lab"       (Applied Math & AI Research Lab: Frontier math discoveries, AI optimization/proofs, equations, probability, modeling)
+- "chem_lab"       (Physics & Chemistry Wet Lab: Flasks, fume hood, periodic table, optical benches, pressure & stoichiometry telemetry)
+- "bio_greenhouse" (Biology & Ecology Greenhouse: Sunlit conservatory, algae bioreactor, botanical specimen beds, watershed/genetics)
+- "design_studio"  (VibeCoder Design & Ship Studio: Ultrawide live build display, color-swatch moodboard, mobile/tablet previews, product specs)
 
 DESIGN RULES FOR CHALLENGING, 45–60 MINUTE GAMEPLAY:
 1. **Inference & Cross-Location Deduction:** Never write trivial recall trivia! Questions must force the player to cross-reference clues from at least 2 sources (e.g., a Folder exhibit + a Terminal log + Cafeteria gossip + Park garden observation).

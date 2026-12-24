@@ -5,7 +5,10 @@ export type CampusLocationId =
   | "cafeteria"
   | "park"
   | "security_lab"
-  | "math_lab";
+  | "math_lab"
+  | "chem_lab"
+  | "bio_greenhouse"
+  | "design_studio";
 
 export type EncounterType =
   | "inference"
