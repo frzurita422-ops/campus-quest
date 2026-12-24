@@ -1648,7 +1648,7 @@ export default function CampusScene3D({
         "hs-vibe-enc",
         "Ship Challenges",
         "encounter",
-        new THREE.Vector3(0, 3.62, -3.45),
+        new THREE.Vector3(0, 3.28, -3.45),
         b.encountersOpen
       );
 
