@@ -29,11 +29,13 @@ import {
   computeRank,
   createInitialProgress,
   exportFieldReportMarkdown,
+  loadCompletedDays,
   loadCustomCampaigns,
   loadProgress,
   loadTheme,
   LOCATION_META,
   resetProgress,
+  saveCompletedDays,
   saveCustomCampaign,
   saveProgress,
   saveTheme,
@@ -57,7 +59,10 @@ const ALL_LOCATIONS: CampusLocationId[] = [
 
 export default function CampusStudio() {
   const [campaign, setCampaign] = useState<CampaignJSON>(DAY_1_CAMPAIGN);
+  const [activeSlotId, setActiveSlotId] = useState<string>(DAY_1_CAMPAIGN.id);
   const [customCampaigns, setCustomCampaigns] = useState<Record<string, CampaignJSON>>({});
+  const [completedDays, setCompletedDays] = useState<Record<string, boolean>>({});
+  const [view, setView] = useState<"roadmap" | "campus">("roadmap");
   const [progress, setProgress] = useState<PlayerProgress>(() =>
     createInitialProgress(DAY_1_CAMPAIGN.id)
   );
@@ -72,21 +77,26 @@ export default function CampusStudio() {
     encounters: EncounterQuestion[];
     initialId?: string;
   }>({ open: false, encounters: [] });
-  const [openRoadmap, setOpenRoadmap] = useState(false);
-  const [showOpeningMemo, setShowOpeningMemo] = useState(true);
+  const [showOpeningMemo, setShowOpeningMemo] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   // Hydrate persisted state on mount
   useEffect(() => {
     setCustomCampaigns(loadCustomCampaigns());
+    setCompletedDays(loadCompletedDays());
     const savedTheme = loadTheme();
     setTheme(savedTheme);
     document.documentElement.setAttribute("data-theme", savedTheme);
     const savedProg = loadProgress(DAY_1_CAMPAIGN.id);
     setProgress(savedProg);
-    if (savedProg.readFolderPages.length > 0 || savedProg.xp > 0) {
-      setShowOpeningMemo(false);
-    }
+  }, []);
+
+  const handleToggleDayComplete = useCallback((dayId: string) => {
+    setCompletedDays((prev) => {
+      const next = { ...prev, [dayId]: !prev[dayId] };
+      saveCompletedDays(next);
+      return next;
+    });
   }, []);
 
   const showToast = useCallback((msg: string) => {
@@ -229,6 +239,15 @@ export default function CampusStudio() {
           bossEncounters.length > 0 &&
           bossEncounters.every((e) => nextSolved[e.id]?.correct);
 
+        if (bossDone) {
+          setCompletedDays((prevDays) => {
+            if (prevDays[activeSlotId]) return prevDays;
+            const updated = { ...prevDays, [activeSlotId]: true };
+            saveCompletedDays(updated);
+            return updated;
+          });
+        }
+
         return {
           ...prev,
           solvedEncounters: nextSolved,
@@ -260,7 +279,7 @@ export default function CampusStudio() {
     } else if (action === "sidequest") {
       setGossipModal("sidequest");
     } else if (action === "map") {
-      setOpenRoadmap(true);
+      setView("roadmap");
     } else if (action === "encounter") {
       const localEncs = campaign.encounters.filter(
         (e) => e.locationId === progress.currentLocation
@@ -285,11 +304,14 @@ export default function CampusStudio() {
     });
   };
 
-  const handleSwitchCampaign = (nextCampaign: CampaignJSON) => {
+  const handleSwitchCampaign = (slotId: string, nextCampaign: CampaignJSON) => {
+    setActiveSlotId(slotId);
     setCampaign(nextCampaign);
-    setProgress(loadProgress(nextCampaign.id));
-    setShowOpeningMemo(true);
-    showToast(`Loaded Campaign: ${nextCampaign.campaignTitle}`);
+    const loaded = loadProgress(nextCampaign.id);
+    setProgress(loaded);
+    setShowOpeningMemo(loaded.readFolderPages.length === 0 && loaded.xp === 0);
+    setView("campus");
+    showToast(`Entered 3D Campus: ${nextCampaign.campaignTitle}`);
   };
 
   const handleExportReport = () => {
@@ -341,6 +363,25 @@ export default function CampusStudio() {
 
   const locMeta = LOCATION_META[progress.currentLocation];
 
+  if (view === "roadmap") {
+    return (
+      <RoadmapAndPromptModal
+        activeCampaignId={campaign.id}
+        customCampaigns={customCampaigns}
+        completedDays={completedDays}
+        onToggleDayComplete={handleToggleDayComplete}
+        onSelectBuiltIn={() => handleSwitchCampaign(DAY_1_CAMPAIGN.id, DAY_1_CAMPAIGN)}
+        onLoadCustomCampaign={(slotId, nextCampaign) => {
+          saveCustomCampaign(slotId, nextCampaign);
+          setCustomCampaigns(loadCustomCampaigns());
+          handleSwitchCampaign(slotId, nextCampaign);
+        }}
+        onResumeActive={() => setView("campus")}
+        onCycleTheme={cycleTheme}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors">
       {/* Sticky Top RPG HUD */}
@@ -388,11 +429,11 @@ export default function CampusStudio() {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setOpenRoadmap(true)}
+              onClick={() => setView("roadmap")}
               className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-green)] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-90"
             >
               <Map className="h-3.5 w-3.5" />
-              <span>Roadmap & JSON</span>
+              <span>← Roadmap</span>
             </button>
 
             <button
@@ -755,20 +796,6 @@ export default function CampusStudio() {
           progress={progress}
           onClose={() => setEncounterModal({ open: false, encounters: [] })}
           onRecordAnswer={handleRecordAnswer}
-        />
-      )}
-
-      {openRoadmap && (
-        <RoadmapAndPromptModal
-          activeCampaignId={campaign.id}
-          customCampaigns={customCampaigns}
-          onClose={() => setOpenRoadmap(false)}
-          onSelectBuiltIn={() => handleSwitchCampaign(DAY_1_CAMPAIGN)}
-          onLoadCustomCampaign={(slotId, nextCampaign) => {
-            saveCustomCampaign(slotId, nextCampaign);
-            setCustomCampaigns(loadCustomCampaigns());
-            handleSwitchCampaign(nextCampaign);
-          }}
         />
       )}
 

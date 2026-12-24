@@ -2,7 +2,28 @@ import type { CampaignJSON, CampusLocationId, PlayerProgress, ThemeId } from "@/
 
 const PROGRESS_PREFIX = "campus_quest_progress_v1_";
 const CUSTOM_CAMPAIGNS_KEY = "campus_quest_custom_campaigns_v1";
+const COMPLETED_DAYS_KEY = "campus_quest_completed_days_v1";
 const THEME_KEY = "campus_quest_theme_v1";
+
+export function loadCompletedDays(): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(COMPLETED_DAYS_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCompletedDays(map: Record<string, boolean>): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(COMPLETED_DAYS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function createInitialProgress(campaignId: string): PlayerProgress {
   return {
