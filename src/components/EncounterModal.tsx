@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import {
+  ArrowLeft,
   CheckCircle2,
   HelpCircle,
   KeyRound,
   ShieldAlert,
   Sparkles,
-  X,
   XCircle,
 } from "lucide-react";
 import type { EncounterQuestion, PlayerProgress } from "@/types/campaign";
@@ -95,33 +95,38 @@ export default function EncounterModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6 backdrop-blur-xs">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-primary)] shadow-2xl">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)] px-5 py-3.5">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-              <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-              <span>{LOCATION_META[enc.locationId].name}</span>
-              <span>·</span>
-              <span>{enc.questType === "boss" ? "BOARDROOM BOSS" : enc.questType === "side" ? "SIDE QUEST" : "MAIN QUEST"}</span>
-              <span>·</span>
-              <span>{enc.difficulty}</span>
-            </div>
-            <h2 className="mt-0.5 font-serif text-xl sm:text-2xl font-semibold">
-              {enc.title}
-            </h2>
-          </div>
-
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* Sticky Full-Page Encounter Header */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)] shadow-xs">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Encounter"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--border-strong)] hover:bg-[var(--ink-primary)] hover:text-[var(--surface-paper)]"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-bold text-[var(--surface-paper)] hover:bg-[var(--accent-green)]"
           >
-            <X className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
+            Back to 3D Campus
           </button>
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
+            <span>{LOCATION_META[enc.locationId].shortName}</span>
+            <span>·</span>
+            <span>{enc.questType === "boss" ? "BOARDROOM BOSS" : enc.questType === "side" ? "SIDE QUEST" : "MAIN QUEST"}</span>
+          </div>
         </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col p-4 sm:p-6">
+        <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-paper)] shadow-md">
+          {/* Challenge Title Strip */}
+          <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)]/60 px-5 py-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              {LOCATION_META[enc.locationId].name} · {enc.difficulty}
+            </div>
+            <h1 className="mt-0.5 font-serif text-xl sm:text-2xl font-semibold">
+              {enc.title}
+            </h1>
+          </div>
 
         {/* Encounter Selector Strip if multiple encounters at this location */}
         {encounters.length > 1 && (
@@ -358,7 +363,8 @@ export default function EncounterModal({
             </button>
           )}
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

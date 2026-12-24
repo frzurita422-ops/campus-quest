@@ -2,13 +2,13 @@
 
 import React, { useState } from "react";
 import {
+  ArrowLeft,
   Award,
   Brain,
   CheckCircle2,
   KeyRound,
   MessageCircle,
   Sparkles,
-  X,
 } from "lucide-react";
 import type { CampaignJSON, CampusLocationId, PlayerProgress } from "@/types/campaign";
 import { LOCATION_META } from "@/lib/storage";
@@ -51,10 +51,19 @@ export default function GossipAndSideQuestsModal({
     locationQuests.length > 0 ? locationQuests : campaign.sideQuests;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-primary)] shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)] px-5 py-3.5">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* Sticky Full-Page Header */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-paper-warm)] shadow-xs">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-bold text-[var(--surface-paper)] hover:bg-[var(--accent-green)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to 3D Campus
+          </button>
+
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -62,7 +71,7 @@ export default function GossipAndSideQuestsModal({
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 tab === "gossip"
                   ? "bg-[var(--ink-primary)] text-[var(--surface-paper)]"
-                  : "border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-black/5"
+                  : "border border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-secondary)] hover:bg-black/5"
               }`}
             >
               <MessageCircle className="h-3.5 w-3.5" />
@@ -74,23 +83,18 @@ export default function GossipAndSideQuestsModal({
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 tab === "sidequest"
                   ? "bg-[var(--ink-primary)] text-[var(--surface-paper)]"
-                  : "border border-[var(--border-strong)] text-[var(--ink-secondary)] hover:bg-black/5"
+                  : "border border-[var(--border-strong)] bg-[var(--surface-paper)] text-[var(--ink-secondary)] hover:bg-black/5"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               Side Quests ({progress.completedSideQuests.length}/{campaign.sideQuests.length})
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded border border-[var(--border-strong)] hover:bg-[var(--ink-primary)] hover:text-[var(--surface-paper)]"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col p-4 sm:p-6">
+        <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface-paper)] shadow-md">
 
         {/* Filter Bar */}
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-2 text-xs text-[var(--ink-muted)]">
@@ -345,10 +349,7 @@ export default function GossipAndSideQuestsModal({
                           </div>
                           <button
                             type="button"
-                            onClick={() => {
-                              onClose();
-                              onLaunchEncounter(enc.id);
-                            }}
+                            onClick={() => onLaunchEncounter(enc.id)}
                             className={`shrink-0 rounded px-3 py-1.5 text-xs font-bold ${
                               solved
                                 ? "border border-emerald-700/40 bg-emerald-50 text-emerald-800"
@@ -368,7 +369,8 @@ export default function GossipAndSideQuestsModal({
               );
             })}
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

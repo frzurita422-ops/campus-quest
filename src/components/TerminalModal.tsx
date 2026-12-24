@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Circle, KeyRound, Terminal, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, KeyRound, Terminal } from "lucide-react";
 import type { CampaignJSON, CampusLocationId, PlayerProgress } from "@/types/campaign";
 import { LOCATION_META } from "@/lib/storage";
 
@@ -30,30 +30,34 @@ export default function TerminalModal({
   const isInspected = active ? progress.inspectedTerminals.includes(active.id) : false;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-emerald-500/30 bg-[#0a1219] text-slate-100 shadow-2xl">
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-[#0f1a24] px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <Terminal className="h-5 w-5 text-emerald-400" />
-            <div>
-              <div className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-400">
-                HELIOS_OS // FORENSICS & TELEMETRY TERMINAL
-              </div>
-              <div className="text-[11px] text-slate-400">
-                Connected from {LOCATION_META[currentLocation].name}
-              </div>
+    <div className="min-h-screen flex flex-col bg-[#080f15] text-slate-100">
+      {/* Sticky Full-Page Terminal Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0f1a24] shadow-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-950/60 px-3.5 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-800 hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to 3D Campus
+            </button>
+            <div className="hidden sm:flex items-center gap-2">
+              <Terminal className="h-4 w-4 text-emerald-400" />
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-400">
+                HELIOS_OS // FORENSICS & TELEMETRY
+              </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Terminal"
-            className="flex h-8 w-8 items-center justify-center rounded border border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="text-[11px] font-mono text-slate-400">
+            {LOCATION_META[currentLocation].shortName} · {progress.inspectedTerminals.length}/{entries.length} Verified
+          </div>
         </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col p-3 sm:p-6">
+        <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-emerald-500/30 bg-[#0a1219] shadow-2xl">
 
         {entries.length === 0 ? (
           <div className="p-8 text-center font-mono text-sm text-slate-400">
@@ -187,7 +191,8 @@ export default function TerminalModal({
             )}
           </div>
         )}
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

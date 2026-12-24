@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -9,7 +10,6 @@ import {
   FileText,
   KeyRound,
   MapPin,
-  X,
 } from "lucide-react";
 import type { CampaignJSON, CampusLocationId, PlayerProgress } from "@/types/campaign";
 import { LOCATION_META } from "@/lib/storage";
@@ -37,40 +37,54 @@ export default function FolderModal({
   const isPageCompleted = progress.readFolderPages.includes(page.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6 backdrop-blur-xs">
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border-2 border-[#b79458] bg-[#f8f3e6] text-[#1c241f] shadow-2xl">
-        {/* Manila Folder Top Tabs */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#d5c4a1] bg-[#ead9b7] px-4 py-2.5">
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-            {pages.map((p, idx) => {
-              const isRead = progress.readFolderPages.includes(p.id);
-              const isActive = idx === activeIdx;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setActiveIdx(idx)}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-t-md border px-3 py-1.5 text-xs font-bold transition ${
-                    isActive
-                      ? "border-[#b79458] border-b-[#f8f3e6] bg-[#f8f3e6] text-[#14261f] shadow-xs"
-                      : "border-transparent bg-[#dfc99e]/70 text-[#5c4b2c] hover:bg-[#f2e7cf]"
-                  }`}
-                >
-                  <span>{p.tabLabel}</span>
-                  {isRead && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />}
-                </button>
-              );
-            })}
-          </div>
+    <div className="min-h-screen flex flex-col bg-[#f4ecd8] text-[#1c241f]">
+      {/* Sticky Full-Page Manila Folder Header */}
+      <header className="sticky top-0 z-30 border-b border-[#d5c4a1] bg-[#ead9b7] shadow-xs">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Case Folder"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#b79458] bg-[#f8f3e6] text-[#1c241f] hover:bg-[#14261f] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#14261f] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#2d624d]"
           >
-            <X className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
+            Back to 3D Campus
           </button>
+
+          <div className="text-xs font-bold text-[#5c4b2c]">
+            Manila Case Folder · {progress.readFolderPages.length}/{pages.length} Understood
+          </div>
         </div>
+
+        {/* Manila Folder Tabs */}
+        <div className="mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto px-4 pb-2">
+          {pages.map((p, idx) => {
+            const isRead = progress.readFolderPages.includes(p.id);
+            const isActive = idx === activeIdx;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  setActiveIdx(idx);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-bold transition ${
+                  isActive
+                    ? "border-[#b79458] bg-[#f8f3e6] text-[#14261f] shadow-xs"
+                    : "border-transparent bg-[#dfc99e]/70 text-[#5c4b2c] hover:bg-[#f2e7cf]"
+                }`}
+              >
+                <span>{p.tabLabel}</span>
+                {isRead && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      {/* Main Centered Dossier Sheet */}
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 py-5 sm:px-6">
+        <div className="flex flex-1 flex-col overflow-hidden rounded-xl border-2 border-[#b79458] bg-[#f8f3e6] shadow-lg">
 
         {/* Provenance Strip + Explicit Mark as Understood Button */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e3d7be] bg-[#fcf9f2] px-6 py-2 text-xs text-[#645943]">
@@ -257,14 +271,18 @@ export default function FolderModal({
           <button
             type="button"
             disabled={activeIdx === pages.length - 1}
-            onClick={() => setActiveIdx((i) => Math.min(pages.length - 1, i + 1))}
+            onClick={() => {
+              setActiveIdx((i) => Math.min(pages.length - 1, i + 1));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             className="inline-flex items-center gap-1 rounded bg-[#14261f] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-40 hover:bg-[#2d624d]"
           >
             Next Page
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

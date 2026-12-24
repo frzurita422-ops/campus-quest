@@ -66,23 +66,40 @@ export default function CampusStudio() {
   const [activeSlotId, setActiveSlotId] = useState<string>(DAY_1_CAMPAIGN.id);
   const [customCampaigns, setCustomCampaigns] = useState<Record<string, CampaignJSON>>({});
   const [completedDays, setCompletedDays] = useState<Record<string, boolean>>({});
-  const [view, setView] = useState<"roadmap" | "campus">("roadmap");
+  const [view, setView] = useState<
+    "roadmap" | "campus" | "memo" | "folder" | "terminal" | "gossip" | "sidequest" | "encounter"
+  >("roadmap");
   const [progress, setProgress] = useState<PlayerProgress>(() =>
     createInitialProgress(DAY_1_CAMPAIGN.id)
   );
   const [theme, setTheme] = useState<ThemeId>("campus-paper");
 
-  // Active Modals
-  const [openFolder, setOpenFolder] = useState(false);
-  const [openTerminal, setOpenTerminal] = useState(false);
-  const [gossipModal, setGossipModal] = useState<"gossip" | "sidequest" | null>(null);
-  const [encounterModal, setEncounterModal] = useState<{
-    open: boolean;
+  // Active Encounter State (rendered as its own full page!)
+  const [encounterPage, setEncounterPage] = useState<{
     encounters: EncounterQuestion[];
     initialId?: string;
-  }>({ open: false, encounters: [] });
-  const [showOpeningMemo, setShowOpeningMemo] = useState(false);
+  }>({ encounters: [] });
   const [toast, setToast] = useState<string | null>(null);
+
+  const navigateView = useCallback(
+    (
+      next:
+        | "roadmap"
+        | "campus"
+        | "memo"
+        | "folder"
+        | "terminal"
+        | "gossip"
+        | "sidequest"
+        | "encounter"
+    ) => {
+      setView(next);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+    },
+    []
+  );
 
   // Hydrate persisted state on mount
   useEffect(() => {
@@ -275,23 +292,23 @@ export default function CampusStudio() {
 
   const handleSceneAction = (action: HotspotAction) => {
     if (action === "folder") {
-      setOpenFolder(true);
+      navigateView("folder");
     } else if (action === "terminal") {
-      setOpenTerminal(true);
+      navigateView("terminal");
     } else if (action === "gossip") {
-      setGossipModal("gossip");
+      navigateView("gossip");
     } else if (action === "sidequest") {
-      setGossipModal("sidequest");
+      navigateView("sidequest");
     } else if (action === "map") {
-      setView("roadmap");
+      navigateView("roadmap");
     } else if (action === "encounter") {
       const localEncs = campaign.encounters.filter(
         (e) => e.locationId === progress.currentLocation
       );
-      setEncounterModal({
-        open: true,
+      setEncounterPage({
         encounters: localEncs.length > 0 ? localEncs : campaign.encounters,
       });
+      navigateView("encounter");
     }
   };
 
@@ -301,11 +318,11 @@ export default function CampusStudio() {
     const sameGroup = target.sideQuestId
       ? campaign.encounters.filter((e) => e.sideQuestId === target.sideQuestId)
       : campaign.encounters.filter((e) => e.locationId === target.locationId);
-    setEncounterModal({
-      open: true,
+    setEncounterPage({
       encounters: sameGroup.length > 0 ? sameGroup : [target],
       initialId: encounterId,
     });
+    navigateView("encounter");
   };
 
   const handleSwitchCampaign = (slotId: string, nextCampaign: CampaignJSON) => {
@@ -313,8 +330,8 @@ export default function CampusStudio() {
     setCampaign(nextCampaign);
     const loaded = loadProgress(nextCampaign.id);
     setProgress(loaded);
-    setShowOpeningMemo(loaded.readFolderPages.length === 0 && loaded.xp === 0);
-    setView("campus");
+    const isFresh = loaded.readFolderPages.length === 0 && loaded.xp === 0;
+    navigateView(isFresh ? "memo" : "campus");
     showToast(`Entered 3D Campus: ${nextCampaign.campaignTitle}`);
   };
 
@@ -382,8 +399,115 @@ export default function CampusStudio() {
           setCustomCampaigns(loadCustomCampaigns());
           handleSwitchCampaign(slotId, nextCampaign);
         }}
-        onResumeActive={() => setView("campus")}
+        onResumeActive={() => navigateView("campus")}
         onCycleTheme={cycleTheme}
+      />
+    );
+  }
+
+  if (view === "memo") {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#f4ecd8] text-[#14261f]">
+        <header className="sticky top-0 z-30 border-b border-[#d5c4a1] bg-[#ead9b7] px-4 py-3">
+          <div className="mx-auto flex max-w-3xl items-center justify-between">
+            <button
+              type="button"
+              onClick={() => navigateView("roadmap")}
+              className="rounded-md border border-[#9e7e46] bg-[#f8f3e6] px-3 py-1.5 text-xs font-bold hover:bg-white"
+            >
+              ← Back to Roadmap
+            </button>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#8a5a19]">
+              Incoming Campus Dispatch
+            </span>
+          </div>
+        </header>
+        <main className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center p-4 sm:p-8">
+          <div className="w-full rounded-xl border-2 border-[#b79458] bg-[#f8f3e6] p-6 sm:p-8 shadow-xl">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-[#8a5a19]">
+              {campaign.campusName} · {campaign.openingMemo.date}
+            </div>
+            <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-bold">
+              {campaign.openingMemo.subject}
+            </h1>
+            <div className="mt-1 text-xs font-semibold text-[#5d6e66]">
+              From: {campaign.openingMemo.from}
+            </div>
+            <div className="mt-5 space-y-3 whitespace-pre-line text-sm sm:text-[15px] leading-relaxed text-[#2b3731]">
+              {campaign.openingMemo.body}
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigateView("folder")}
+                className="inline-flex items-center gap-2 rounded-md bg-[#14261f] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#2d624d]"
+              >
+                <FolderOpen className="h-4 w-4" />
+                Open Manila Case Folder
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateView("campus")}
+                className="rounded-md border border-[#9e7e46] bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#14261f] hover:bg-[#f1ead9]"
+              >
+                Enter 3D Campus →
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (view === "folder") {
+    return (
+      <FolderModal
+        campaign={campaign}
+        progress={progress}
+        onClose={() => navigateView("campus")}
+        onMarkPageRead={handleMarkPageRead}
+        onJumpLocation={(loc) => {
+          handleTravel(loc);
+          navigateView("campus");
+        }}
+      />
+    );
+  }
+
+  if (view === "terminal") {
+    return (
+      <TerminalModal
+        campaign={campaign}
+        progress={progress}
+        currentLocation={progress.currentLocation}
+        onClose={() => navigateView("campus")}
+        onInspectTerminal={handleInspectTerminal}
+      />
+    );
+  }
+
+  if (view === "gossip" || view === "sidequest") {
+    return (
+      <GossipAndSideQuestsModal
+        campaign={campaign}
+        progress={progress}
+        currentLocation={progress.currentLocation}
+        initialTab={view}
+        onClose={() => navigateView("campus")}
+        onHearGossip={handleHearGossip}
+        onLaunchEncounter={handleLaunchSpecificEncounter}
+      />
+    );
+  }
+
+  if (view === "encounter") {
+    return (
+      <EncounterModal
+        encounters={encounterPage.encounters}
+        initialEncounterId={encounterPage.initialId}
+        progress={progress}
+        onClose={() => navigateView("campus")}
+        onRecordAnswer={handleRecordAnswer}
       />
     );
   }
@@ -541,11 +665,11 @@ export default function CampusStudio() {
             />
           </div>
 
-          {/* Tactile Bottom Action Dock (works great on tablet touchscreens!) */}
+          {/* Tactile Bottom Action Dock (opens dedicated full pages!) */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             <button
               type="button"
-              onClick={() => setOpenFolder(true)}
+              onClick={() => navigateView("folder")}
               className="flex items-center justify-center gap-2 rounded-lg border border-[#b79458] bg-[#f4e5c3] px-3 py-2.5 text-xs font-bold text-[#3f2e12] shadow-xs hover:brightness-95"
             >
               <FolderOpen className="h-4 w-4" />
@@ -554,7 +678,7 @@ export default function CampusStudio() {
 
             <button
               type="button"
-              onClick={() => setOpenTerminal(true)}
+              onClick={() => navigateView("terminal")}
               className="flex items-center justify-center gap-2 rounded-lg border border-emerald-700/40 bg-[#0d1a1f] px-3 py-2.5 text-xs font-bold text-emerald-300 shadow-xs hover:brightness-110"
             >
               <Terminal className="h-4 w-4" />
@@ -563,7 +687,7 @@ export default function CampusStudio() {
 
             <button
               type="button"
-              onClick={() => setGossipModal("gossip")}
+              onClick={() => navigateView("gossip")}
               className="flex items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-paper)] px-3 py-2.5 text-xs font-bold hover:bg-[var(--surface-paper-warm)]"
             >
               <MessageCircle className="h-4 w-4 text-blue-600" />
@@ -572,7 +696,7 @@ export default function CampusStudio() {
 
             <button
               type="button"
-              onClick={() => setGossipModal("sidequest")}
+              onClick={() => navigateView("sidequest")}
               className="flex items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-paper)] px-3 py-2.5 text-xs font-bold hover:bg-[var(--surface-paper-warm)]"
             >
               <Sparkles className="h-4 w-4 text-amber-600" />
@@ -616,7 +740,7 @@ export default function CampusStudio() {
               </h2>
               <button
                 type="button"
-                onClick={() => setShowOpeningMemo(true)}
+                onClick={() => navigateView("memo")}
                 className="text-[11px] font-semibold text-[var(--accent-green)] underline"
               >
                 Read Memo
@@ -721,89 +845,6 @@ export default function CampusStudio() {
           </div>
         </aside>
       </main>
-
-      {/* Opening Memo Modal */}
-      {showOpeningMemo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-xl border-2 border-[#b79458] bg-[#f8f3e6] p-6 text-[#14261f] shadow-2xl">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-[#8a5a19]">
-              Incoming Campus Dispatch · {campaign.openingMemo.date}
-            </div>
-            <h2 className="mt-1 font-serif text-2xl font-bold">
-              {campaign.openingMemo.subject}
-            </h2>
-            <div className="mt-1 text-xs font-semibold text-[#5d6e66]">
-              From: {campaign.openingMemo.from}
-            </div>
-            <div className="mt-4 space-y-3 whitespace-pre-line text-sm leading-relaxed text-[#2b3731]">
-              {campaign.openingMemo.body}
-            </div>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowOpeningMemo(false);
-                  setOpenFolder(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-md bg-[#14261f] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#2d624d]"
-              >
-                <FolderOpen className="h-4 w-4" />
-                Open Manila Case Folder
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOpeningMemo(false)}
-                className="rounded-md border border-[#9e7e46] px-4 py-2.5 text-xs font-bold text-[#14261f] hover:bg-black/5"
-              >
-                Enter 3D Office
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Interactive Modals */}
-      {openFolder && (
-        <FolderModal
-          campaign={campaign}
-          progress={progress}
-          onClose={() => setOpenFolder(false)}
-          onMarkPageRead={handleMarkPageRead}
-          onJumpLocation={handleTravel}
-        />
-      )}
-
-      {openTerminal && (
-        <TerminalModal
-          campaign={campaign}
-          progress={progress}
-          currentLocation={progress.currentLocation}
-          onClose={() => setOpenTerminal(false)}
-          onInspectTerminal={handleInspectTerminal}
-        />
-      )}
-
-      {gossipModal && (
-        <GossipAndSideQuestsModal
-          campaign={campaign}
-          progress={progress}
-          currentLocation={progress.currentLocation}
-          initialTab={gossipModal}
-          onClose={() => setGossipModal(null)}
-          onHearGossip={handleHearGossip}
-          onLaunchEncounter={handleLaunchSpecificEncounter}
-        />
-      )}
-
-      {encounterModal.open && (
-        <EncounterModal
-          encounters={encounterModal.encounters}
-          initialEncounterId={encounterModal.initialId}
-          progress={progress}
-          onClose={() => setEncounterModal({ open: false, encounters: [] })}
-          onRecordAnswer={handleRecordAnswer}
-        />
-      )}
 
       {/* Live Toast Notification */}
       {toast && (
